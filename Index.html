@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ต้องขายเท่าไหร่ ถึงจะไม่ขาดทุน? | เครื่องคำนวณจุดคุ้มทุน</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f0c84b;--ink:#1c2b1e;--green:#1f5d2e;--line:#2f7d3f;--loss:#c0392b;--mut:#667;--bd:#d9d9d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai",system-ui,sans-serif;padding:20px 12px 40px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.2;margin:8px auto 20px;text-align:center;font-weight:800}
+h1 span{color:var(--green)}
+.wrap{max-width:1100px;margin:auto}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.panel+.panel{margin-top:16px}
+h2{font-size:17px;margin:0 0 10px}
+.biz{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.biz input{flex:1;font:inherit;font-weight:600;border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.box{border:1.5px solid var(--ink);border-radius:8px;padding:8px 12px}
+.box small{display:block;color:var(--mut);font-size:12px}
+.box b{font-size:22px}
+.neg{color:var(--loss)}.pos{color:var(--line)}
+svg{width:100%;height:auto;display:block}
+.note{font-size:13px;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+td,th{padding:4px 6px;border-bottom:1px solid #eee;text-align:right}
+td:first-child,th:first-child{text-align:left}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+.row label{flex:1}
+input[type=number],select{font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:6px;padding:4px 6px;background:#fff}
+input[type=number]{width:120px;text-align:right}
+input[readonly]{background:#f2f5f2;font-weight:600}
+.row.tot{border-top:1.5px solid var(--ink);padding-top:8px;font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;background:#fff;border:1.5px solid var(--ink)}
+.tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+details{border:1px solid var(--bd);border-radius:8px;padding:6px 10px;margin:8px 0}
+summary{cursor:pointer;font-weight:600;font-size:14px;display:flex;justify-content:space-between}
+button{font:inherit;cursor:pointer;border-radius:999px;border:0;padding:9px 18px;font-weight:600}
+.pri{background:var(--green);color:#fff}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hint{font-size:12px;color:var(--mut)}
+[hidden]{display:none!important}
+.ch{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:8px 0}
+.ch .h{display:flex;justify-content:space-between;align-items:center;font-weight:600;gap:8px}
+.seg{display:flex;gap:4px}.seg button{padding:3px 10px;font-size:12px;background:#fff;border:1px solid var(--ink)}.seg button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.ch .row{margin:5px 0;font-size:13px}.ch input[type=number]{width:100px}
+.lnk{background:none;padding:0;border-radius:0;color:var(--green);text-decoration:underline;font-weight:400;font-size:12px}
+.calc{font-size:12px;color:var(--mut);text-align:right}
+td,th{font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ต้องขายเท่าไหร่<br><span>ถึงจะไม่ขาดทุน?</span></h1>
+<div class="grid">
+
+<div>
+ <div class="panel" id="card">
+  <div class="biz"><label for="name">ธุรกิจ:</label><input id="name" placeholder="ชื่อธุรกิจ"></div>
+  <div class="kpi">
+    <div class="box"><small>จุดคุ้มทุน (รายได้/เดือน)</small><b id="beOut">-</b></div>
+    <div class="box"><small>กำไร/ขาดทุนตอนนี้</small><b id="plOut">-</b></div>
+    <div class="box"><small>Margin of Safety (ยอดขายเหนือ/ต่ำกว่าจุดคุ้มทุน)</small><b id="mosOut">-</b></div>
+    <div class="box"><small>ยอดขายที่ต้องทำเพื่อกำไรเป้าหมาย</small><b id="tgOut">-</b></div>
+  </div>
+  <svg id="chart" viewBox="0 0 640 360" role="img" aria-label="กราฟจุดคุ้มทุน"></svg>
+  <div class="note" id="msg"></div>
+  <div class="hint">ตัวเลขทั้งหมดเป็นยอดรวม VAT</div>
+  <table id="sum"></table>
+ </div>
+</div>
+
+<div>
+ <div class="panel">
+  <h2>หมวดรายได้ (บาท/เดือน รวม VAT)</h2>
+  <div class="hint">เลือกกรอกยอดรวมตรงๆ หรือแยก Lead × Conversion × AOV (ค่า AOV แนะนำเป็นแค่จุดเริ่มต้น ปรับเองได้)</div>
+  <div id="rev"></div>
+  <div class="row tot"><label>รวมรายได้</label><input id="revTot" readonly></div>
+ </div>
+
+ <div class="panel">
+  <h2>เป้าหมายกำไร</h2>
+  <div class="row"><label for="tp">กำไรที่ต้องการ (บาท/เดือน)</label><input type="number" id="tp" min="0" step="1000" value="0"></div>
+ </div>
+
+ <div class="panel">
+  <h2>หมวดต้นทุน (บาท/เดือน รวม VAT)</h2>
+  <div class="tabs">
+   <button id="tSum" class="on">กรอกยอดรวม</button>
+   <button id="tDet">แยกตามหมวดบัญชี</button>
+  </div>
+  <div id="detail" hidden>
+   <div class="hint">กรอกยอดแต่ละบัญชี แล้วเลือกว่าเป็นต้นทุนคงที่หรือผันแปร ระบบรวมเข้าช่องใหญ่ให้อัตโนมัติ</div>
+   <div id="groups"></div>
+  </div>
+  <div class="row"><label for="fixTot">ต้นทุนคงที่รวม</label><input type="number" id="fixTot" min="0" step="1000"></div>
+  <div class="row"><label for="varTot">ต้นทุนผันแปรรวม (ยอดเหมา/เดือน)</label><input type="number" id="varTot" min="0" step="1000"></div>
+  <div class="row"><label for="poTot">ต้นทุนผันแปรต่อออเดอร์ (บาท/ออเดอร์)</label><input type="number" id="poTot" min="0" step="10"></div>
+  <div class="row"><label for="plTot">ต้นทุนผันแปรต่อ Lead (บาท/Lead) เช่น ค่าโฆษณา</label><input type="number" id="plTot" min="0" step="1"></div>
+  <div class="row"><label for="pcTot">ต้นทุนผันแปรเป็น % ของรายได้ เช่น ค่าธรรมเนียม</label><input type="number" id="pcTot" min="0" max="100" step="0.5"></div>
+  <div class="hint">ผันแปรต่อออเดอร์ เช่น ค่าสินค้า ค่าส่ง ค่าแพ็ก ระบบคูณกับจำนวนออเดอร์ให้ ส่วนผันแปรรวมคือยอดเหมาต่อเดือนที่เพิ่มตามยอดขาย</div>
+ </div>
+</div>
+
+</div>
+<div class="bar">
+  <button class="pri" id="png">บันทึกเป็นรูปภาพ</button>
+  <button class="pri" id="pdf">บันทึกเป็น PDF</button>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString('th-TH');
+const CH=[
+ {n:'Ecom',mode:'drv',lead:1000,cr:5,aov:1400,tot:70000,sug:1200},
+ {n:'B2B',mode:'drv',lead:20,cr:20,aov:10000,tot:40000,sug:10000},
+ {n:'B2C',mode:'drv',lead:500,cr:10,aov:500,tot:25000,sug:500},
+ {n:'อื่นๆ',mode:'dir',lead:0,cr:0,aov:0,tot:0,sug:0}];
+// F=คงที่ V=ผันแปรรวม/เดือน O=ต่อออเดอร์ L=ต่อ Lead P=% ของรายได้
+const G=[
+ ['ต้นทุนขาย/ต้นทุนบริการ',[['ซื้อสินค้า/วัตถุดิบ','O'],['ค่าแรงทางตรง','V'],['ค่าขนส่งเข้า','O'],['ค่าบรรจุภัณฑ์','O']]],
+ ['ค่าใช้จ่ายในการขาย',[['ค่าคอมมิชชั่น','P'],['ค่าธรรมเนียม Marketplace/ชำระเงิน','P'],['ค่าขนส่งออก','O'],['ค่าโฆษณาและการตลาด','L']]],
+ ['ค่าใช้จ่ายในการบริหาร',[['เงินเดือนและค่าแรง','F'],['ประกันสังคม/สวัสดิการ','F'],['ค่าเช่า','F'],['ค่าสาธารณูปโภค','F'],['ค่าวิชาชีพ (บัญชี/กฎหมาย)','F'],['ค่าซอฟต์แวร์/ระบบ','F'],['ค่าเสื่อมราคา','F'],['ค่าใช้จ่ายสำนักงาน','F']]],
+ ['ค่าใช้จ่ายอื่น/ต้นทุนทางการเงิน',[['ดอกเบี้ยจ่าย','F'],['ค่าใช้จ่ายอื่นๆ','F']]]
+];
+const S={fix:96000,vr:75000,po:0,pl:0,pc:0,tp:0,mode:'sum',det:G.map(g=>g[1].map(i=>({v:0,t:i[1]})))};
+const num=e=>Math.max(0,+e.target.value||0);
+
+// รายได้
+CH.forEach((c,i)=>{const d=document.createElement('div');d.className='ch';
+ d.innerHTML=`<div class="h"><span>${c.n}</span><span class="seg"><button data-m="dir">ยอดรวม</button><button data-m="drv">Lead × AOV</button></span></div>
+ <div class="row" id="dir${i}"><label for="t${i}">ยอดขายรวม/เดือน</label><input type="number" id="t${i}" min="0" step="1000" value="${c.tot}"></div>
+ <div id="drv${i}">
+  <div class="row"><label for="l${i}">Lead/เดือน</label><input type="number" id="l${i}" min="0" step="10" value="${c.lead}"></div>
+  <div class="row"><label for="c${i}">Conversion (%)</label><input type="number" id="c${i}" min="0" max="100" step="0.5" value="${c.cr}"></div>
+ </div>
+ <div class="row"><label for="a${i}">AOV (บาท/ออเดอร์)${c.sug?` <button class="lnk" data-s>ใช้ค่าแนะนำ ${fmt(c.sug)}</button>`:''}</label><input type="number" id="a${i}" min="0" step="50" value="${c.aov}"></div>
+ <div class="calc" id="k${i}"></div>`;
+ $('rev').appendChild(d);
+ const bind=(id,k,f)=>d.querySelector('#'+id).oninput=e=>{c[k]=f(e);draw()};
+ bind('t'+i,'tot',num);bind('l'+i,'lead',num);bind('c'+i,'cr',e=>Math.min(100,num(e)));bind('a'+i,'aov',num);
+ d.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{c.mode=b.dataset.m;draw()});
+ const sg=d.querySelector('[data-s]');if(sg)sg.onclick=()=>{c.aov=c.sug;d.querySelector('#a'+i).value=c.sug;draw()};
+});
+
+// ต้นทุนแยกหมวด
+G.forEach((g,gi)=>{const dt=document.createElement('details');if(gi==0)dt.open=true;
+ dt.innerHTML=`<summary><span>${g[0]}</span><span id="gs${gi}">0</span></summary>`;
+ g[1].forEach((it,ii)=>{const d=document.createElement('div');d.className='row';
+  d.innerHTML=`<label for="c${gi}_${ii}">${it[0]}</label><input type="number" id="c${gi}_${ii}" min="0" step="10" value="0" style="width:78px"><select aria-label="ประเภท ${it[0]}"><option value="F">คงที่/เดือน</option><option value="V">ผันแปร/เดือน</option><option value="O">ต่อออเดอร์</option><option value="L">ต่อ Lead</option><option value="P">% ของรายได้</option></select>`;
+  const sel=d.querySelector('select');sel.value=it[1];
+  d.querySelector('input').oninput=e=>{S.det[gi][ii].v=num(e);draw()};
+  sel.onchange=()=>{S.det[gi][ii].t=sel.value;draw()};
+  dt.appendChild(d)});
+ $('groups').appendChild(dt)});
+
+function setMode(m){S.mode=m;$('tSum').className=m=='sum'?'on':'';$('tDet').className=m=='det'?'on':'';
+ $('detail').hidden=m=='sum';$('fixTot').readOnly=$('varTot').readOnly=$('poTot').readOnly=$('plTot').readOnly=$('pcTot').readOnly=m=='det';draw()}
+$('tSum').onclick=()=>setMode('sum');$('tDet').onclick=()=>setMode('det');
+$('fixTot').oninput=e=>{S.fix=Math.max(0,+e.target.value||0);draw()};
+$('varTot').oninput=e=>{S.vr=Math.max(0,+e.target.value||0);draw()};
+$('poTot').oninput=e=>{S.po=num(e);draw()};
+$('plTot').oninput=e=>{S.pl=num(e);draw()};
+$('pcTot').oninput=e=>{S.pc=Math.min(100,num(e));draw()};
+$('tp').oninput=e=>{S.tp=num(e);draw()};
+
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,2,2.5,5,10])if(m*p>=v)return m*p;return v}
+const K=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':fmt(n/1000)+'k';
+
+function draw(){
+ let fix=S.fix,vl=S.vr,po=S.po,pl2=S.pl,pc=S.pc;
+ if(S.mode=='det'){fix=vl=po=pl2=pc=0;S.det.forEach((g,gi)=>{let t=0;g.forEach(i=>{const x=i.v;
+   if(i.t=='F'){fix+=x;t+=x}else if(i.t=='V'){vl+=x;t+=x}else if(i.t=='O')po+=x;else if(i.t=='L')pl2+=x;else pc+=x});
+   $('gs'+gi).textContent=fmt(t)});
+  $('fixTot').value=fix;$('varTot').value=vl;$('poTot').value=po;$('plTot').value=pl2;$('pcTot').value=pc}
+ else{[['fixTot',S.fix],['varTot',S.vr],['poTot',S.po],['plTot',S.pl],['pcTot',S.pc]].forEach(([id,v])=>{if(document.activeElement!==$(id))$(id).value=v})}
+ // รายได้/ออเดอร์/Lead ต่อช่อง
+ let rev=0,ord=0;
+ CH.forEach((c,i)=>{const d=c.mode=='drv';
+  c.o=d?c.lead*c.cr/100:(c.aov>0?c.tot/c.aov:0);c.r=d?c.o*c.aov:c.tot;rev+=c.r;ord+=c.o;
+  $('drv'+i).hidden=!d;$('dir'+i).hidden=d;
+  document.querySelectorAll('#rev .ch')[i].querySelectorAll('.seg button').forEach(b=>b.className=b.dataset.m==c.mode?'on':'');
+  $('k'+i).textContent=d?`= ${fmt(c.o)} ออเดอร์ → รายได้ ${fmt(c.r)} บาท`:(c.o>0?`≈ ${fmt(c.o)} ออเดอร์/เดือน`:'ใส่ AOV เพื่อประมาณจำนวนออเดอร์')});
+ const lds=CH.reduce((a,c)=>a+(c.mode=='drv'?c.lead:0),0),vr=vl+po*ord+pl2*lds+pc/100*rev;$('revTot').value=fmt(rev);
+ const v=rev>0?vr/rev:0,cm=1-v,ok=rev>0&&cm>0,be=ok?fix/cm:null,pl=rev-vr-fix,k=ok?be/rev:null,tg=ok&&S.tp>0?(fix+S.tp)/cm:null;
+ $('beOut').textContent=ok?fmt(be)+' บาท':(rev>0?'ไม่มีวันคุ้มทุน':'-');
+ $('mosOut').textContent=!ok?'-':rev>=be?'+'+fmt((rev-be)/rev*100)+'%':'ต่ำกว่าจุดคุ้มทุน '+fmt((be-rev)/be*100)+'%';
+ $('tgOut').textContent=tg?fmt(tg)+' บาท':'-';
+ const p=$('plOut');p.textContent=(pl>=0?'+':'−')+fmt(Math.abs(pl))+' บาท';p.className=pl>=0?'pos':'neg';
+ $('msg').textContent=rev<=0?'กรอกรายได้อย่างน้อย 1 ช่อง':!ok?'ต้นทุนผันแปรสูงกว่ารายได้ ขายเพิ่มเท่าไหร่ก็ไม่คุ้มทุน ต้องขึ้นราคาหรือลดต้นทุนผันแปร'
+  :pl>=0?`ผ่านจุดคุ้มทุนแล้ว เกินมา ${fmt(rev-be)} บาท/เดือน`:`ต้องขายเพิ่มอีก ${fmt(be-rev)} บาท/เดือน (+${fmt((k-1)*100)}%) ถึงจะไม่ขาดทุน`;
+ if(tg)$('msg').textContent+=` | เพื่อกำไร ${fmt(S.tp)} ต้องขาย ${fmt(tg)} บาท (Lead ${fmt(Math.ceil(lds*tg/rev))}, ออเดอร์ ${fmt(Math.ceil(ord*tg/rev))})`;
+ let t=`<tr><th>ช่องทาง</th><th>ขายตอนนี้</th><th>ต้องขายให้ถึง</th><th>Lead ที่ต้องมี</th><th>ออเดอร์ที่ต้องปิด</th></tr>`,L2=0,O2=0;
+ CH.forEach(c=>{if(c.r>0){const ln=ok&&c.mode=='drv'?Math.ceil(c.lead*k):null,on=ok&&c.o>0?Math.ceil(c.o*k):null;L2+=ln||0;O2+=on||0;
+  t+=`<tr><td>${c.n}</td><td>${fmt(c.r)}</td><td>${ok?fmt(be*c.r/rev):'-'}</td><td>${ln==null?'-':fmt(ln)}</td><td>${on==null?'-':fmt(on)}</td></tr>`}});
+ t+=`<tr><td><b>รวม</b></td><td><b>${fmt(rev)}</b></td><td><b>${ok?fmt(be):'-'}</b></td><td><b>${ok&&L2?fmt(L2):'-'}</b></td><td><b>${ok&&O2?fmt(O2):'-'}</b></td></tr>
+ <tr><td colspan="5" style="text-align:left">ต้นทุนคงที่ ${fmt(fix)} | ผันแปรรวม ${fmt(vr)} (${fmt(v*100)}% ของรายได้)${po>0?` | ต่อออเดอร์ ${fmt(po)}×${fmt(ord)}`:''}${pl2>0?` | ต่อ Lead ${fmt(pl2)}×${fmt(lds)}`:''}${pc>0?` | ${fmt(pc)}% ของรายได้`:''}</td></tr>`;
+ $('sum').innerHTML=t;
+ // กราฟ: แกน X = รายได้
+ const W=640,H=360,L=60,R=16,T=22,B=42,pw=W-L-R,ph=H-T-B;
+ const xm=niceMax(Math.max(10000,rev*1.3,(be||0)*1.4)),cost=x=>fix+v*x;
+ const ym=niceMax(Math.max(xm,cost(xm)));
+ const X=x=>L+x/xm*pw,Y=y=>T+ph-y/ym*ph;let s='';
+ for(let i=0;i<=4;i++){const y=ym*i/4;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#e5e5e5"/><text x="${L-6}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="#667">${K(y)}</text>`}
+ for(let i=0;i<=5;i++){const x=xm*i/5;s+=`<text x="${X(x)}" y="${H-24}" font-size="11" text-anchor="middle" fill="#667">${K(x)}</text>`}
+ s+=`<text x="${L+pw/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#667">รายได้ต่อเดือน (บาท)</text>`;
+ const poly=(a,b,f)=>`<polygon points="${X(a)},${Y(a)} ${X(b)},${Y(b)} ${X(b)},${Y(cost(b))} ${X(a)},${Y(cost(a))}" fill="${f}"/>`;
+ if(ok&&be<=xm)s+=poly(0,be,'rgba(192,57,43,.15)')+poly(be,xm,'rgba(47,125,63,.15)');else s+=poly(0,xm,'rgba(192,57,43,.15)');
+ s+=`<line x1="${X(0)}" y1="${Y(cost(0))}" x2="${X(xm)}" y2="${Y(cost(xm))}" stroke="#111" stroke-width="2"/>`;
+ s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xm)}" y2="${Y(xm)}" stroke="#2f7d3f" stroke-width="2.5"/>`;
+ const up=cost(xm)<xm;s+=`<text x="${X(xm)-4}" y="${Y(xm)+(up?-8:16)}" font-size="12" font-weight="600" text-anchor="end" fill="#2f7d3f">รายได้</text><text x="${X(xm)-4}" y="${Y(cost(xm))+(up?16:-8)}" font-size="12" font-weight="600" text-anchor="end" fill="#111">ต้นทุนรวม</text>`;
+ if(rev>0&&rev<=xm)s+=`<line x1="${X(rev)}" x2="${X(rev)}" y1="${T}" y2="${T+ph}" stroke="${pl>=0?'#2f7d3f':'#c0392b'}" stroke-dasharray="4 4"/><text x="${X(rev)+4}" y="${T+12}" font-size="11" fill="#667">ตอนนี้ ${K(rev)}</text>`;
+ if(ok&&be<=xm)s+=`<circle cx="${X(be)}" cy="${Y(be)}" r="5" fill="#2f7d3f" stroke="#fff" stroke-width="2"/><text x="${X(be)+8}" y="${Y(be)+18}" font-size="12" font-weight="600">คุ้มทุน ${K(be)}</text>`;
+ $('chart').innerHTML=s;
+}
+setMode('sum');
+
+async function snap(){await document.fonts.ready;return html2canvas($('card'),{scale:2,backgroundColor:'#ffffff'})}
+const stamp=()=>new Date().toISOString().slice(0,10);
+$('png').onclick=async()=>{try{const c=await snap(),a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=`จุดคุ้มทุน-${stamp()}.png`;a.click()}catch(e){alert('บันทึกรูปไม่สำเร็จ ลองใหม่อีกครั้ง')}};
+$('pdf').onclick=async()=>{try{const c=await snap(),{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),pw=d.internal.pageSize.getWidth()-20,ph=d.internal.pageSize.getHeight()-20,r=Math.min(pw/c.width,ph/c.height),w=c.width*r;
+ d.addImage(c.toDataURL('image/png'),'PNG',10+(pw-w)/2,10,w,c.height*r);d.save(`จุดคุ้มทุน-${stamp()}.pdf`)}catch(e){alert('บันทึก PDF ไม่สำเร็จ ลองใหม่อีกครั้ง')}};
+</script>
+</body>
+</html>
