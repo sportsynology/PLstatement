@@ -55,6 +55,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .lnk{background:none;padding:0;border-radius:0;color:var(--green);text-decoration:underline;font-weight:400;font-size:12px}
 .calc{font-size:12px;color:var(--mut);text-align:right}
 td,th{font-size:12px}
+.per{display:flex;gap:10px;justify-content:center;align-items:center;margin:-6px 0 14px;font-weight:600}.per .seg button{padding:5px 18px;font-size:14px}
 #exportArea{padding:4px}
 .m .grid{grid-template-columns:1fr}
 .row.u input{width:96px}.row.u select{max-width:118px}
@@ -66,13 +67,14 @@ ul.sm{margin:4px 0;padding-left:20px;font-size:14px;line-height:1.75}
 <div class="wrap">
 <div id="exportArea">
 <h1>ต้องขายเท่าไหร่<br><span>ถึงจะไม่ขาดทุน?</span></h1>
+<div class="per"><span>ดูข้อมูลเป็น:</span><span class="seg"><button id="pM" class="on">เดือน</button><button id="pY">ปี</button></span></div>
 <div class="grid">
 
 <div>
  <div class="panel" id="card">
   <div class="biz"><label for="name">ธุรกิจ:</label><input id="name" placeholder="ชื่อธุรกิจ"></div>
   <div class="kpi">
-    <div class="box"><small>จุดคุ้มทุน (รายได้/เดือน)</small><b id="beOut">-</b></div>
+    <div class="box"><small data-t="จุดคุ้มทุน (รายได้/#)">จุดคุ้มทุน (รายได้/เดือน)</small><b id="beOut">-</b></div>
     <div class="box"><small>กำไร/ขาดทุนตอนนี้</small><b id="plOut">-</b></div>
     <div class="box"><small>Margin of Safety (ยอดขายเหนือ/ต่ำกว่าจุดคุ้มทุน)</small><b id="mosOut">-</b></div>
     <div class="box"><small>ยอดขายที่ต้องทำเพื่อกำไรเป้าหมาย</small><b id="tgOut">-</b></div>
@@ -88,20 +90,21 @@ ul.sm{margin:4px 0;padding-left:20px;font-size:14px;line-height:1.75}
 
 <div>
  <div class="panel">
-  <h2>หมวดรายได้ (บาท/เดือน รวม VAT)</h2>
+  <h2 data-t="หมวดรายได้ (บาท/# รวม VAT)">หมวดรายได้ (บาท/เดือน รวม VAT)</h2>
   <div class="hint">เลือกกรอกยอดรวมตรงๆ หรือแยก Lead × Conversion × AOV</div>
   <div id="rev"></div>
   <div class="row tot"><label>รวมรายได้</label><input id="revTot" readonly></div>
  </div>
 
  <div class="panel">
-  <h2>เป้าหมายกำไร</h2>
-  <div class="row u"><label for="tp">กำไรที่ต้องการ</label><input type="number" id="tp" min="0" step="1000" value="0"><select id="uTp" aria-label="หน่วยกำไรเป้าหมาย"><option value="b">บาท/เดือน</option><option value="p">% ของรายได้</option></select></div>
+  <h2>เป้าหมาย</h2>
+  <div class="row u"><label for="st" data-t="ยอดขายที่ต้องการ (บาท/#)">ยอดขายที่ต้องการ (บาท/เดือน)</label><input type="number" id="st" min="0" step="10000" value="0"></div>
+  <div class="row u"><label for="tp">กำไรที่ต้องการ</label><input type="number" id="tp" min="0" step="1000" value="0"><select id="uTp" aria-label="หน่วยกำไรเป้าหมาย"><option value="b" data-t="บาท/#">บาท/เดือน</option><option value="p">% ของรายได้</option></select></div>
   <div class="hint">เลือก % จะคิดเป็นกำไรสุทธิ ÷ รายได้ ณ ยอดขายเป้าหมาย</div>
  </div>
 
  <div class="panel">
-  <h2>หมวดต้นทุน (บาท/เดือน รวม VAT)</h2>
+  <h2 data-t="หมวดต้นทุน (บาท/# รวม VAT)">หมวดต้นทุน (บาท/เดือน รวม VAT)</h2>
   <div class="tabs">
    <button id="tSum" class="on">กรอกยอดรวม</button>
    <button id="tDet">แยกตามหมวดบัญชี</button>
@@ -110,8 +113,8 @@ ul.sm{margin:4px 0;padding-left:20px;font-size:14px;line-height:1.75}
    <div class="hint">กรอกยอดแต่ละบัญชี แล้วเลือกว่าเป็นต้นทุนคงที่หรือผันแปร ระบบรวมเข้าช่องใหญ่ให้อัตโนมัติ</div>
    <div id="groups"></div>
   </div>
-  <div class="row u"><label for="fixTot">ต้นทุนคงที่รวม</label><input type="number" id="fixTot" min="0" step="1000"><select id="uFix" aria-label="หน่วย"><option value="b">บาท/เดือน</option><option value="p">% ของรายได้</option></select></div><div class="calc" id="cFix"></div>
-  <div class="row u"><label for="varTot">ต้นทุนผันแปรรวม (ยอดเหมา)</label><input type="number" id="varTot" min="0" step="1000"><select id="uVar" aria-label="หน่วย"><option value="b">บาท/เดือน</option><option value="p">% ของรายได้</option></select></div><div class="calc" id="cVar"></div>
+  <div class="row u"><label for="fixTot">ต้นทุนคงที่รวม</label><input type="number" id="fixTot" min="0" step="1000"><select id="uFix" aria-label="หน่วย"><option value="b" data-t="บาท/#">บาท/เดือน</option><option value="p">% ของรายได้</option></select></div><div class="calc" id="cFix"></div>
+  <div class="row u"><label for="varTot">ต้นทุนผันแปรรวม (ยอดเหมา)</label><input type="number" id="varTot" min="0" step="1000"><select id="uVar" aria-label="หน่วย"><option value="b" data-t="บาท/#">บาท/เดือน</option><option value="p">% ของรายได้</option></select></div><div class="calc" id="cVar"></div>
   <div class="row u"><label for="poTot">ต้นทุนผันแปรต่อออเดอร์</label><input type="number" id="poTot" min="0" step="10"><select id="uPo" aria-label="หน่วย"><option value="b">บาท/ออเดอร์</option><option value="p">% ของรายได้</option></select></div><div class="calc" id="cPo"></div>
   <div class="row u"><label for="plTot">ต้นทุนผันแปรต่อ Lead เช่น ค่าโฆษณา</label><input type="number" id="plTot" min="0" step="1"><select id="uPl" aria-label="หน่วย"><option value="b">บาท/Lead</option><option value="p">% ของรายได้</option></select></div><div class="calc" id="cPl"></div>
   <div class="row"><label for="pcTot">ต้นทุนผันแปรเป็น % ของรายได้ เช่น ค่าธรรมเนียม (%)</label><input type="number" id="pcTot" min="0" max="100" step="0.5"></div>
@@ -140,16 +143,17 @@ const G=[
  ['ค่าใช้จ่ายในการบริหาร',[['เงินเดือนและค่าแรง','F'],['ประกันสังคม/สวัสดิการ','F'],['ค่าเช่า','F'],['ค่าสาธารณูปโภค','F'],['ค่าวิชาชีพ (บัญชี/กฎหมาย)','F'],['ค่าซอฟต์แวร์/ระบบ','F'],['ค่าเสื่อมราคา','F'],['ค่าใช้จ่ายสำนักงาน','F']]],
  ['ค่าใช้จ่ายอื่น/ต้นทุนทางการเงิน',[['ดอกเบี้ยจ่าย','F'],['ค่าใช้จ่ายอื่นๆ','F']]]
 ];
-const S={fix:96000,vr:75000,po:0,pl:0,pc:0,tp:0,tpU:'b',mode:'sum',det:G.map(g=>g[1].map(i=>({v:0,t:i[1]})))};
+const S={fix:96000,vr:75000,po:0,pl:0,pc:0,tp:0,st:0,tpU:'b',mode:'sum',det:G.map(g=>g[1].map(i=>({v:0,t:i[1]})))};
+let PD='เดือน';const retext=()=>document.querySelectorAll('[data-t]').forEach(e=>e.textContent=e.dataset.t.replace('#',PD));
 const U={fix:'b',vr:'b',po:'b',pl:'b'},BS={rev:0,ord:0,lds:0};
 const num=e=>Math.max(0,+e.target.value||0);
 
 // รายได้
 CH.forEach((c,i)=>{const d=document.createElement('div');d.className='ch';
  d.innerHTML=`<div class="h"><span>${c.n}</span><span class="seg"><button data-m="dir">ยอดรวม</button><button data-m="drv">Lead × AOV</button></span></div>
- <div class="row" id="dir${i}"><label for="t${i}">ยอดขายรวม/เดือน</label><input type="number" id="t${i}" min="0" step="1000" value="${c.tot}"></div>
+ <div class="row" id="dir${i}"><label for="t${i}" data-t="ยอดขายรวม/#">ยอดขายรวม/เดือน</label><input type="number" id="t${i}" min="0" step="1000" value="${c.tot}"></div>
  <div id="drv${i}">
-  <div class="row"><label for="l${i}">Lead/เดือน</label><input type="number" id="l${i}" min="0" step="10" value="${c.lead}"></div>
+  <div class="row"><label for="l${i}" data-t="Lead/#">Lead/เดือน</label><input type="number" id="l${i}" min="0" step="10" value="${c.lead}"></div>
   <div class="row"><label for="c${i}">Conversion (%)</label><input type="number" id="c${i}" min="0" max="100" step="0.5" value="${c.cr}"></div>
  </div>
  <div class="row"><label for="a${i}">AOV (บาท/ออเดอร์)</label><input type="number" id="a${i}" min="0" step="50" value="${c.aov}"></div>
@@ -181,8 +185,15 @@ $('poTot').oninput=e=>{S.po=num(e);draw()};
 $('plTot').oninput=e=>{S.pl=num(e);draw()};
 $('pcTot').oninput=e=>{S.pc=Math.min(100,num(e));draw()};
 $('tp').oninput=e=>{S.tp=num(e);draw()};
+$('st').oninput=e=>{S.st=num(e);draw()};
+function setPeriod(p){if(p==PD)return;const f=p=='ปี'?12:1/12,r=x=>Math.round(x*100)/100;
+ CH.forEach((c,i)=>{c.tot=r(c.tot*f);c.lead=r(c.lead*f);$('t'+i).value=c.tot;$('l'+i).value=c.lead});
+ if(U.fix=='b')S.fix=r(S.fix*f);if(U.vr=='b')S.vr=r(S.vr*f);if(S.tpU=='b')S.tp=r(S.tp*f);S.st=r(S.st*f);
+ S.det.forEach((g,gi)=>g.forEach((it,ii)=>{if(it.t=='F'||it.t=='V'){it.v=r(it.v*f);$(`c${gi}_${ii}`).value=it.v}}));
+ $('tp').value=S.tp;$('st').value=S.st;PD=p;$('pM').className=p=='เดือน'?'on':'';$('pY').className=p=='ปี'?'on':'';draw()}
+$('pM').onclick=()=>setPeriod('เดือน');$('pY').onclick=()=>setPeriod('ปี');
 $('uTp').onchange=e=>{S.tpU=e.target.value;draw()};
-const UM={fix:['fixTot','uFix','cFix','บาท/เดือน'],vr:['varTot','uVar','cVar','บาท/เดือน'],po:['poTot','uPo','cPo','บาท/ออเดอร์'],pl:['plTot','uPl','cPl','บาท/Lead']};
+const UM={fix:['fixTot','uFix','cFix','บาท/#'],vr:['varTot','uVar','cVar','บาท/#'],po:['poTot','uPo','cPo','บาท/ออเดอร์'],pl:['plTot','uPl','cPl','บาท/Lead']};
 const cv=k=>{const v=S[k];if(U[k]=='b')return v;const p=v/100*BS.rev;return k=='po'?(BS.ord>0?p/BS.ord:0):k=='pl'?(BS.lds>0?p/BS.lds:0):p};
 const toVal=(k,r)=>{if(U[k]=='b')return Math.round(r*100)/100;if(BS.rev<=0)return 0;const t=k=='po'?r*BS.ord:k=='pl'?r*BS.lds:r;return Math.round(t/BS.rev*1000000)/10000};
 Object.keys(UM).forEach(k=>{$(UM[k][1]).onchange=e=>{const r=cv(k);U[k]=e.target.value;S[k]=toVal(k,r);draw()}});
@@ -191,12 +202,13 @@ function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m o
 const K=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':fmt(n/1000)+'k';
 
 function draw(){
+ retext();
  let rev=0,ord=0;
  CH.forEach((c,i)=>{const d=c.mode=='drv';
   c.o=d?c.lead*c.cr/100:(c.aov>0?c.tot/c.aov:0);c.r=d?c.o*c.aov:c.tot;rev+=c.r;ord+=c.o;
   $('drv'+i).hidden=!d;$('dir'+i).hidden=d;
   document.querySelectorAll('#rev .ch')[i].querySelectorAll('.seg button').forEach(b=>b.className=b.dataset.m==c.mode?'on':'');
-  $('k'+i).textContent=d?`= ${fmt(c.o)} ออเดอร์ → รายได้ ${fmt(c.r)} บาท`:(c.o>0?`≈ ${fmt(c.o)} ออเดอร์/เดือน`:'ใส่ AOV เพื่อประมาณจำนวนออเดอร์')});
+  $('k'+i).textContent=d?`= ${fmt(c.o)} ออเดอร์ → รายได้ ${fmt(c.r)} บาท`:(c.o>0?`≈ ${fmt(c.o)} ออเดอร์/${PD}`:'ใส่ AOV เพื่อประมาณจำนวนออเดอร์')});
  const lds=CH.reduce((a,c)=>a+(c.mode=='drv'?c.lead:0),0);BS.rev=rev;BS.ord=ord;BS.lds=lds;$('revTot').value=fmt(rev);
  const det=S.mode=='det';let fix,vl,po,pl2,pc;
  if(det){fix=vl=po=pl2=pc=0;S.det.forEach((g,gi)=>{let t=0;g.forEach(i=>{const x=i.v;
@@ -208,7 +220,7 @@ function draw(){
  const val={fix,vr:vl,po,pl:pl2};
  Object.keys(UM).forEach(k=>{const [inp,sel,cal,un]=UM[k],u=det?'b':U[k];
   $(sel).value=u;$(sel).disabled=det;$(inp).step=u=='p'?'0.5':({fix:1000,vr:1000,po:10,pl:1})[k];
-  $(cal).textContent=!det&&u=='p'?`= ${fmt(val[k])} ${un} (คิดจากรายได้ตอนนี้)`:''});
+  $(cal).textContent=!det&&u=='p'?`= ${fmt(val[k])} ${un.replace('#',PD)} (คิดจากรายได้ตอนนี้)`:''});
  const vr=vl+po*ord+pl2*lds+pc/100*rev;
  const v=rev>0?vr/rev:0,cm=1-v,ok=rev>0&&cm>0,be=ok?fix/cm:null,pl=rev-vr-fix,k=ok?be/rev:null,mT=S.tpU=='p'?S.tp/100:0,tg=ok&&S.tp>0?(S.tpU=='p'?(cm>mT?fix/(cm-mT):null):(fix+S.tp)/cm):null,tgP=tg?(S.tpU=='p'?tg*mT:S.tp):0;
  $('beOut').textContent=ok?fmt(be)+' บาท':(rev>0?'ไม่มีวันคุ้มทุน':'-');
@@ -224,29 +236,35 @@ function draw(){
  const li=[];
  if(rev<=0)li.push('กรอกรายได้อย่างน้อย 1 ช่อง');
  else{
-  li.push(`สถานะตอนนี้: ${pl>=0?'กำไร':'ขาดทุน'} ${fmt(Math.abs(pl))} บาท/เดือน`);
+  li.push(`สถานะตอนนี้: ${pl>=0?'กำไร':'ขาดทุน'} ${fmt(Math.abs(pl))} บาท/${PD}`);
   if(!ok)li.push('ต้นทุนผันแปรสูงกว่ารายได้ ขายเพิ่มเท่าไหร่ก็ไม่คุ้มทุน ต้องขึ้นราคาหรือลดต้นทุนผันแปร');
   else{
-   li.push(pl>=0?`ผ่านจุดคุ้มทุนแล้ว เกินมา ${fmt(rev-be)} บาท/เดือน`:`ต้องขายเพิ่มอีก ${fmt(be-rev)} บาท/เดือน (+${fmt((k-1)*100)}%) ถึงจะไม่ขาดทุน`);
-   if(L2)li.push(`Lead ที่ต้องมีถึงจุดคุ้มทุน: ${fmt(L2)} ต่อเดือน`);
-   if(O2)li.push(`ออเดอร์ที่ต้องปิดถึงจุดคุ้มทุน: ${fmt(O2)} ต่อเดือน`);
+   li.push(pl>=0?`ผ่านจุดคุ้มทุนแล้ว เกินมา ${fmt(rev-be)} บาท/${PD}`:`ต้องขายเพิ่มอีก ${fmt(be-rev)} บาท/${PD} (+${fmt((k-1)*100)}%) ถึงจะไม่ขาดทุน`);
+   if(L2)li.push(`Lead ที่ต้องมีถึงจุดคุ้มทุน: ${fmt(L2)} ต่อ${PD}`);
+   if(O2)li.push(`ออเดอร์ที่ต้องปิดถึงจุดคุ้มทุน: ${fmt(O2)} ต่อ${PD}`);
    if(S.tp>0){
     if(!tg)li.push(`เป้ากำไร ${fmt(S.tp)}% ทำไม่ได้ เพราะกำไรส่วนเกินมีแค่ ${fmt(cm*100)}%`);
-    else{li.push(`เป้ากำไร ${S.tpU=='p'?fmt(S.tp)+'% ของรายได้ (≈ '+fmt(tgP)+' บาท)':fmt(S.tp)+' บาท'}: ต้องขาย ${fmt(tg)} บาท/เดือน`);
-     if(lds>0)li.push(`Lead ที่ต้องมีเพื่อเป้ากำไร: ${fmt(Math.ceil(lds*tg/rev))} ต่อเดือน`);
-     if(ord>0)li.push(`ออเดอร์ที่ต้องปิดเพื่อเป้ากำไร: ${fmt(Math.ceil(ord*tg/rev))} ต่อเดือน`)}}
+    else{li.push(`เป้ากำไร ${S.tpU=='p'?fmt(S.tp)+'% ของรายได้ (≈ '+fmt(tgP)+' บาท)':fmt(S.tp)+' บาท'}: ต้องขาย ${fmt(tg)} บาท/${PD}`);
+     if(lds>0)li.push(`Lead ที่ต้องมีเพื่อเป้ากำไร: ${fmt(Math.ceil(lds*tg/rev))} ต่อ${PD}`);
+     if(ord>0)li.push(`ออเดอร์ที่ต้องปิดเพื่อเป้ากำไร: ${fmt(Math.ceil(ord*tg/rev))} ต่อ${PD}`)}}
    li.push(`ต้นทุนผันแปร ${fmt(v*100)}% ของรายได้ (กำไรส่วนเกิน ${fmt(cm*100)}%)`);
   }}
+ if(S.st>0&&rev>0){const pS=S.st*cm-fix;
+  li.push(`เป้าขาย ${fmt(S.st)} บาท/${PD}: ${S.st>=rev?'สูงกว่า':'ต่ำกว่า'}ยอดตอนนี้ ${fmt(Math.abs(S.st/rev-1)*100)}%`);
+  li.push(`ที่เป้าขายนี้: ${pS>=0?'กำไร':'ขาดทุน'} ${fmt(Math.abs(pS))} บาท/${PD} (${fmt(pS/S.st*100)}% ของยอดขาย)`);
+  if(ok)li.push(S.st>=be?`เป้าขายสูงกว่าจุดคุ้มทุน ${fmt(S.st-be)} บาท`:`เป้าขายต่ำกว่าจุดคุ้มทุน ${fmt(be-S.st)} บาท (ยังขาดทุน)`);
+  if(lds>0)li.push(`Lead ที่ต้องมีเพื่อเป้าขาย: ${fmt(Math.ceil(lds*S.st/rev))} ต่อ${PD}`);
+  if(ord>0)li.push(`ออเดอร์ที่ต้องปิดเพื่อเป้าขาย: ${fmt(Math.ceil(ord*S.st/rev))} ต่อ${PD}`)}
  li.push('ตัวเลขทั้งหมดเป็นยอดรวม VAT');
  $('sumList').innerHTML=li.map(x=>'<li>'+x+'</li>').join('');
  // กราฟ: แกน X = รายได้
  const W=640,H=360,L=60,R=16,T=22,B=42,pw=W-L-R,ph=H-T-B;
- const xm=niceMax(Math.max(10000,rev*1.3,(be||0)*1.4)),cost=x=>fix+v*x;
+ const xm=niceMax(Math.max(10000,rev*1.3,(be||0)*1.4,S.st*1.15)),cost=x=>fix+v*x;
  const ym=niceMax(Math.max(xm,cost(xm)));
  const X=x=>L+x/xm*pw,Y=y=>T+ph-y/ym*ph;let s='';
  for(let i=0;i<=4;i++){const y=ym*i/4;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#e5e5e5"/><text x="${L-6}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="#667">${K(y)}</text>`}
  for(let i=0;i<=5;i++){const x=xm*i/5;s+=`<text x="${X(x)}" y="${H-24}" font-size="11" text-anchor="middle" fill="#667">${K(x)}</text>`}
- s+=`<text x="${L+pw/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#667">รายได้ต่อเดือน (บาท)</text>`;
+ s+=`<text x="${L+pw/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#667">รายได้ต่อ${PD} (บาท)</text>`;
  const poly=(a,b,f)=>`<polygon points="${X(a)},${Y(a)} ${X(b)},${Y(b)} ${X(b)},${Y(cost(b))} ${X(a)},${Y(cost(a))}" fill="${f}"/>`;
  if(ok&&be<=xm)s+=poly(0,be,'rgba(192,57,43,.15)')+poly(be,xm,'rgba(47,125,63,.15)');else s+=poly(0,xm,'rgba(192,57,43,.15)');
  s+=`<line x1="${X(0)}" y1="${Y(cost(0))}" x2="${X(xm)}" y2="${Y(cost(xm))}" stroke="#111" stroke-width="2"/>`;
@@ -254,6 +272,7 @@ function draw(){
  const up=cost(xm)<xm;s+=`<text x="${X(xm)-4}" y="${Y(xm)+(up?-8:16)}" font-size="12" font-weight="600" text-anchor="end" fill="#2f7d3f">รายได้</text><text x="${X(xm)-4}" y="${Y(cost(xm))+(up?16:-8)}" font-size="12" font-weight="600" text-anchor="end" fill="#111">ต้นทุนรวม</text>`;
  if(rev>0&&rev<=xm)s+=`<line x1="${X(rev)}" x2="${X(rev)}" y1="${T}" y2="${T+ph}" stroke="${pl>=0?'#2f7d3f':'#c0392b'}" stroke-dasharray="4 4"/><text x="${X(rev)+4}" y="${T+12}" font-size="11" fill="#667">ตอนนี้ ${K(rev)}</text>`;
  if(ok&&be<=xm)s+=`<circle cx="${X(be)}" cy="${Y(be)}" r="5" fill="#2f7d3f" stroke="#fff" stroke-width="2"/><text x="${X(be)+8}" y="${Y(be)+18}" font-size="12" font-weight="600">คุ้มทุน ${K(be)}</text>`;
+ if(S.st>0&&S.st<=xm)s+=`<line x1="${X(S.st)}" x2="${X(S.st)}" y1="${T}" y2="${T+ph}" stroke="#8a6d00" stroke-width="1.5" stroke-dasharray="2 4"/><text x="${X(S.st)+4}" y="${T+26}" font-size="11" fill="#8a6d00">เป้าขาย ${K(S.st)}</text>`;
  $('chart').innerHTML=s;
 }
 setMode('sum');
